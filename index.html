@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiko Sushi — Menú Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0A0A0A;
+      --surface: #111111;
+      --surface2: #1A1A1A;
+      --gold: #C9A84C;
+      --gold-light: #E8C96A;
+      --cream: #F5EDD8;
+      --cream-dim: rgba(245,237,216,0.6);
+      --border-gold: rgba(201,168,76,0.3);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.35;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    /* ===== NAVBAR ===== */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 16px 40px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      transition: background 0.4s, backdrop-filter 0.4s, padding 0.4s;
+    }
+    #navbar.scrolled {
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 10px 40px;
+      border-bottom: 1px solid var(--border-gold);
+    }
+    .nav-logo { justify-self: start; }
+    .nav-logo img {
+      height: 52px;
+      width: auto;
+      filter: drop-shadow(0 0 8px rgba(201,168,76,0.4));
+      transition: height 0.4s;
+    }
+    #navbar.scrolled .nav-logo img { height: 40px; }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+      justify-content: center;
+      transform: translateX(21px);
+    }
+    .nav-links a {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--cream-dim);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      text-decoration: none;
+      border: 1px solid var(--gold);
+      padding: 8px 20px;
+      text-transform: uppercase;
+      transition: background 0.3s, color 0.3s;
+      justify-self: end;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--bg); }
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 1.5px;
+      background: var(--gold);
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* Mobile nav */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(10,10,10,0.97);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      color: var(--cream-dim);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    /* ===== HERO ===== */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 30%, rgba(10,10,10,0.8) 100%);
+      z-index: 2;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding: 0 24px;
+    }
+    .hero-logo {
+      width: min(260px, 60vw);
+      margin-bottom: 32px;
+      filter: drop-shadow(0 0 30px rgba(201,168,76,0.5));
+      animation: heroLogoIn 1.2s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    @keyframes heroLogoIn {
+      from { opacity: 0; transform: translateY(-30px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .hero-line {
+      width: 80px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0 auto 24px;
+      animation: lineIn 1.4s 0.3s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    @keyframes lineIn {
+      from { opacity: 0; width: 0; }
+      to { opacity: 1; width: 80px; }
+    }
+    .hero-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
+      color: var(--cream-dim);
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+      animation: fadeUp 1.2s 0.5s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .hero-subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 48px;
+      animation: fadeUp 1.2s 0.5s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .hero-btn {
+      display: inline-block;
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      padding: 16px 48px;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.3s, transform 0.3s;
+      animation: fadeUp 1.2s 0.9s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .hero-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.15);
+      transform: translateX(-100%);
+      transition: transform 0.4s;
+    }
+    .hero-btn:hover::before { transform: translateX(0); }
+    .hero-btn:hover {
+      box-shadow: 0 8px 40px rgba(201,168,76,0.4);
+      transform: translateY(-2px);
+    }
+    .hero-scroll {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      animation: fadeIn 1.5s 1.2s both;
+    }
+    .hero-scroll span {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: var(--cream-dim);
+      text-transform: uppercase;
+    }
+    .scroll-arrow {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 1; transform: scaleY(1); }
+      50% { opacity: 0.4; transform: scaleY(0.7); }
+    }
+
+    /* ===== INFO STRIP ===== */
+    #info-strip {
+      background: var(--surface);
+      border-top: 1px solid var(--border-gold);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 28px 40px;
+    }
+    .info-strip-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .info-icon {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border-gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .info-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .info-value {
+      font-size: 0.78rem;
+      color: var(--cream-dim);
+      line-height: 1.5;
+    }
+    .info-discount {
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      padding: 10px 24px;
+      white-space: nowrap;
+    }
+
+    /* ===== SECTION WRAPPER ===== */
+    .section {
+      padding: 100px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+    .section-kicker {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--cream);
+      margin-bottom: 20px;
+    }
+    .section-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      max-width: 100px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+    .section-divider::after {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+    .section-divider-icon {
+      color: var(--gold);
+      font-size: 18px;
+    }
+    .section-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--cream-dim);
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== MENU SECTION ===== */
+    #menu { background: var(--bg); }
+    .menu-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 56px;
+      border-bottom: 1px solid var(--border-gold);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      font-family: 'Cinzel', serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+      background: none;
+      border: none;
+      padding: 16px 28px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.3s;
+    }
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 2px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    }
+    .tab-btn:hover { color: var(--cream); }
+    .tab-btn.active { color: var(--gold); }
+    .tab-btn.active::after { transform: scaleX(1); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.4s ease; }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2px;
+    }
+    .menu-item {
+      background: var(--surface);
+      padding: 28px 32px;
+      border: 1px solid transparent;
+      transition: border-color 0.3s, background 0.3s, transform 0.3s;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+    }
+    .menu-item::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      transition: width 0.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .menu-item:hover {
+      border-color: var(--border-gold);
+      background: var(--surface2);
+      transform: translateY(-2px);
+    }
+    .menu-item:hover::before { width: 100%; }
+    .item-name {
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      color: var(--cream);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .item-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.92rem;
+      color: var(--cream-dim);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .item-price {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 400;
+      font-size: 0.82rem;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+    .item-price .price-variants {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .price-chip {
+      background: rgba(201,168,76,0.08);
+      border: 1px solid var(--border-gold);
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      color: var(--gold-light);
+    }
+
+    /* Photo placeholder */
+    .item-photo {
+      width: 100%;
+      height: 160px;
+      background: var(--surface2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border-gold);
+      opacity: 0.7;
+    }
+    .item-photo svg { width: 40px; height: 40px; }
+    .item-photo-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    /* Category label */
+    .menu-category {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin: 48px 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .menu-category::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border-gold), transparent);
+    }
+
+    /* Combinados special cards */
+    .combo-card {
+      background: var(--surface);
+      border: 1px solid var(--border-gold);
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .combo-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .combo-name {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .combo-includes {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--cream-dim);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .combo-prices {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .combo-price-item {
+      text-align: center;
+    }
+    .combo-qty {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--cream-dim);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .combo-price-val {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: var(--gold-light);
+    }
+    .combo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    /* ===== OMAKASE SECTION ===== */
+    #omakase {
+      background: var(--surface);
+      border-top: 1px solid var(--border-gold);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 100px 40px;
+    }
+    .omakase-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .omakase-badge {
+      display: inline-block;
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      padding: 6px 18px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .omakase-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--cream);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .omakase-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--gold);
+      margin-bottom: 32px;
+    }
+    .omakase-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      color: var(--cream-dim);
+      line-height: 1.8;
+      margin-bottom: 40px;
+    }
+    .omakase-price-box {
+      border: 1px solid var(--border-gold);
+      padding: 28px;
+      margin-bottom: 32px;
+      position: relative;
+      text-align: left;
+    }
+    .omakase-price-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 20px; right: 20px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .opb-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      color: var(--cream-dim);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .opb-price {
+      font-family: 'Cinzel', serif;
+      font-size: 2.2rem;
+      color: var(--gold-light);
+      letter-spacing: 0.05em;
+    }
+    .opb-note {
+      font-size: 0.75rem;
+      color: var(--cream-dim);
+      margin-top: 4px;
+    }
+    .omakase-includes {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 40px;
+      text-align: left;
+    }
+    .omakase-includes li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--cream-dim);
+      line-height: 1.5;
+    }
+    .omakase-includes li::before {
+      content: '◆';
+      color: var(--gold);
+      font-size: 0.5rem;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .omakase-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      padding: 18px 40px;
+      text-decoration: none;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+    .omakase-cta:hover {
+      box-shadow: 0 8px 40px rgba(201,168,76,0.4);
+      transform: translateY(-2px);
+    }
+    .omakase-image {
+      position: relative;
+    }
+    .omakase-image img {
+      width: 100%;
+      height: 500px;
+      object-fit: cover;
+      filter: brightness(0.8);
+    }
+    .omakase-image::before {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border: 1px solid var(--border-gold);
+      z-index: -1;
+    }
+
+    /* ===== CONTACT / FOOTER ===== */
+    #contacto {
+      background: var(--surface);
+      border-top: 1px solid var(--border-gold);
+      padding: 100px 40px 60px;
+    }
+    .contact-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 60px;
+      margin-bottom: 80px;
+    }
+    .contact-col-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-gold);
+    }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--cream-dim);
+      font-size: 0.82rem;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: color 0.3s;
+    }
+    .contact-link:hover { color: var(--gold); }
+    .contact-link-icon {
+      width: 32px; height: 32px;
+      border: 1px solid var(--border-gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--gold);
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    .contact-link:hover .contact-link-icon {
+      background: var(--gold);
+      color: var(--bg);
+    }
+    .schedule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.82rem;
+    }
+    .schedule-days { color: var(--cream-dim); }
+    .schedule-hours { color: var(--gold); font-family: 'Montserrat', sans-serif; font-size: 0.78rem; }
+    .footer-bottom {
+      border-top: 1px solid var(--border-gold);
+      padding-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-logo img { height: 40px; filter: brightness(0.8); }
+    .footer-copy {
+      font-size: 0.72rem;
+      color: rgba(245,237,216,0.3);
+      letter-spacing: 0.1em;
+    }
+    .footer-social {
+      display: flex;
+      gap: 12px;
+    }
+    .footer-social a {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background 0.3s, color 0.3s;
+    }
+    .footer-social a:hover { background: var(--gold); color: var(--bg); }
+
+    /* ===== FLOATING WHATSAPP ===== */
+    #wa-float {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      z-index: 998;
+      width: 56px; height: 56px;
+      background: #25D366;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 4px 24px rgba(37,211,102,0.4);
+      transition: transform 0.3s, box-shadow 0.3s;
+      animation: waPulse 3s 2s infinite;
+    }
+    #wa-float:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 40px rgba(37,211,102,0.5);
+    }
+    @keyframes waPulse {
+      0%, 100% { box-shadow: 0 4px 24px rgba(37,211,102,0.4); }
+      50% { box-shadow: 0 4px 24px rgba(37,211,102,0.4), 0 0 0 10px rgba(37,211,102,0.1); }
+    }
+    #wa-float svg { width: 28px; height: 28px; fill: #fff; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      #navbar { padding: 14px 24px; }
+      #navbar.scrolled { padding: 10px 24px; }
+      .section { padding: 70px 24px; }
+      .info-strip-inner { flex-direction: column; align-items: flex-start; }
+      .omakase-includes { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+      .combo-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      #omakase { padding: 70px 24px; }
+      #contacto { padding: 70px 24px 40px; }
+    }
+    @media (max-width: 600px) {
+      .menu-grid { grid-template-columns: 1fr; }
+      .menu-tabs { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+      .tab-btn { flex-shrink: 0; padding: 14px 20px; font-size: 0.62rem; }
+      .hero-btn { padding: 14px 36px; }
+      #wa-float { bottom: 24px; right: 20px; width: 50px; height: 50px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">
+    <img src="assets/FIKO SUSHI IMAGENES/LOGO FIKO SUSHI PNG.PNG" alt="Fiko Sushi" />
+  </a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menú</a></li>
+    <li><a href="#omakase">Omakase</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <a href="https://wa.me/5491160334808" target="_blank" rel="noopener" class="nav-cta">Reservar</a>
+  <div class="hamburger" id="hamburger" aria-label="Menú" role="button" tabindex="0">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#menu" class="mob-link">Menú</a>
+  <a href="#omakase" class="mob-link">Omakase</a>
+  <a href="#contacto" class="mob-link">Contacto</a>
+  <a href="https://wa.me/5491160334808" target="_blank" rel="noopener" style="color:var(--gold);margin-top:12px;">Reservar</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <img src="assets/FIKO SUSHI IMAGENES/LOGO FIKO SUSHI PNG.PNG" alt="Fiko Sushi" class="hero-logo" />
+    <div class="hero-line"></div>
+    <p class="hero-subtitle">Shopping Vila Terra · Local 11</p>
+    <a href="#menu" class="hero-btn">Ver Menú</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ===== INFO STRIP ===== -->
+<div id="info-strip">
+  <div class="info-strip-inner">
+    <div class="info-item">
+      <div>
+        <div class="info-label">Horarios</div>
+        <div class="info-value">Mar–Sáb 10:00–15:00 · Mar–Dom 18:00–23:00</div>
+      </div>
+    </div>
+    <div class="info-item">
+      <div>
+        <div class="info-label">Servicios</div>
+        <div class="info-value">Delivery · Take Away · Omakase</div>
+      </div>
+    </div>
+    <div class="info-discount">10% OFF con Efectivo o Mercado Pago</div>
+  </div>
+</div>
+
+<!-- ===== MENÚ ===== -->
+<section id="menu" style="background:var(--bg); padding: 100px 0;">
+  <div style="max-width:1200px; margin:0 auto; padding:0 40px;">
+    <div class="section-header reveal">
+      <span class="section-kicker">Nuestra Carta</span>
+      <h2 class="section-title">Menú</h2>
+      <div class="section-divider"><span class="section-divider-icon">◆</span></div>
+    </div>
+
+    <!-- TABS -->
+    <div class="menu-tabs reveal">
+      <button class="tab-btn active" data-tab="entradas">Entradas</button>
+      <button class="tab-btn" data-tab="rolls">Rolls</button>
+      <button class="tab-btn" data-tab="combinados">Combinados</button>
+      <button class="tab-btn" data-tab="platos">Platos</button>
+      <button class="tab-btn" data-tab="bebidas">Bebidas</button>
+    </div>
+
+    <!-- ENTRADAS -->
+    <div class="tab-panel active" id="tab-entradas">
+      <div class="menu-category">Frituras & Vapor</div>
+      <div class="menu-grid">
+        <div class="menu-item reveal">
+          <div class="item-name">Harumakis x4</div>
+          <div class="item-desc">Rollitos crocantes rellenos a elección</div>
+          <div class="item-price">
+            <div class="price-variants">
+              <span class="price-chip">Carne $9.700</span>
+              <span class="price-chip">Veggie $9.000</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Wontons x4</div>
+          <div class="item-desc">Masa fina rellena de salmón, dorados al aceite</div>
+          <div class="item-price">$9.200</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Gyosa x4</div>
+          <div class="item-desc">Dumplings japoneses de salmón al vapor</div>
+          <div class="item-price">$9.200</div>
+        </div>
+      </div>
+
+      <div class="menu-category">Tiraditos & Ceviches</div>
+      <div class="menu-grid">
+        <div class="menu-item reveal">
+          <div class="item-name">Tartar de Salmón</div>
+          <div class="item-desc">Salmón fresco picado con aderezos de autor</div>
+          <div class="item-price">$23.000</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Tiraditos</div>
+          <div class="item-desc">Pescado laminado con leche de tigre, estilo japonés-peruano</div>
+          <div class="item-price">
+            <div class="price-variants">
+              <span class="price-chip">Salmón $20.700</span>
+              <span class="price-chip">Nikkei $23.000</span>
+              <span class="price-chip">Pulpo $30.000</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Ceviches</div>
+          <div class="item-desc">Marinado en leche de tigre, ají amarillo y maíz tostado</div>
+          <div class="item-price">
+            <div class="price-variants">
+              <span class="price-chip">Clásico $18.400</span>
+              <span class="price-chip">Mixto $21.000</span>
+              <span class="price-chip">Nikkei $23.000</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Sushi Salad</div>
+          <div class="item-desc">Ensalada de estilo japonés sobre hojas frescas</div>
+          <div class="item-price">
+            <div class="price-variants">
+              <span class="price-chip">Salmón / Lango $16.500</span>
+              <span class="price-chip">Salmón / Lango Hot $17.200</span>
+              <span class="price-chip">Veggie $13.800</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-category">Sashimis & Niguiris</div>
+      <div class="menu-grid">
+        <div class="menu-item reveal">
+          <div class="item-name">Sashimis x4 / Niguiris x6</div>
+          <div class="item-desc">Cortes de pescado premium sobre arroz o solo, según selección del día</div>
+          <div class="item-price">
+            <div class="price-variants">
+              <span class="price-chip">Pulpo</span>
+              <span class="price-chip">Salmón</span>
+              <span class="price-chip">Atún Rojo</span>
+              <span class="price-chip">Langostinos</span>
+              <span class="price-chip">Pescado Blanco</span>
+            </div>
+            <div style="margin-top:10px; color:var(--gold);">$12.000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROLLS -->
+    <div class="tab-panel" id="tab-rolls">
+      <div class="menu-category">Rolls Especiales x10</div>
+      <div class="menu-grid">
+        <div class="menu-item reveal">
+          <div class="item-name">Rolls Hot</div>
+          <div class="item-desc">Salmón o Langostinos, palta y queso, rebozado en panko</div>
+          <div class="item-price">$20.700</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Parma</div>
+          <div class="item-desc">Lango rebozado y palta, por fuera vieras y parmesano fundido</div>
+          <div class="item-price">$20.700</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Dos Tuna</div>
+          <div class="item-desc">Tartar de atún y palta, cobertura de Atún rojo flambeado</div>
+          <div class="item-price">$20.700</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Dos Salmones</div>
+          <div class="item-desc">Tartar de salmón y palta, cobertura de Salmón flambeado</div>
+          <div class="item-price">$20.000</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Mango</div>
+          <div class="item-desc">Salmón y phila, cubierto en mango y salsa de maracuyá</div>
+          <div class="item-price">$18.400</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Guacamole</div>
+          <div class="item-desc">Salmón cocido y phila, cubierto en guacamole</div>
+          <div class="item-price">$18.400</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Nikkei</div>
+          <div class="item-desc">Palta y phila, salmón por fuera, batatas fritas y maracuyá</div>
+          <div class="item-price">$18.400</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Teriyaki</div>
+          <div class="item-desc">Lango rebozado y phila, cobertura de salmón y lima</div>
+          <div class="item-price">$18.400</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Tempura</div>
+          <div class="item-desc">Lango rebozado y phila, cobertura de palta y salsa teriyaki</div>
+          <div class="item-price">$18.400</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Phila</div>
+          <div class="item-desc">Salmón y philadelphia</div>
+          <div class="item-price">$17.800</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">New York Phila</div>
+          <div class="item-desc">Salmón, palta y philadelphia</div>
+          <div class="item-price">$17.800</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">New York</div>
+          <div class="item-desc">Salmón y palta</div>
+          <div class="item-price">$17.800</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Veggie</div>
+          <div class="item-desc">Palta, philadelphia y zanahoria</div>
+          <div class="item-price">$16.600</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Atún</div>
+          <div class="item-desc">Atún de conserva, verdeo y philadelphia</div>
+          <div class="item-price">$16.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMBINADOS -->
+    <div class="tab-panel" id="tab-combinados">
+      <div style="margin-bottom:16px; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem; color:var(--cream-dim);">Ideal para compartir. Selección curada del sushiman.</div>
+      <div class="combo-grid">
+        <div class="combo-card reveal">
+          <div class="combo-name">Combinado Nikkei</div>
+          <div class="combo-includes">5 Nikkei · 5 Dos Salmones · 5 Teriyaki · 5 Tempura · 2 Sashimis · 2 Niguiris Atún Rojo · 2 Niguiris Nikkei · 2 Niguiris Lango · 2 Niguiris Pesca Blanca</div>
+          <div class="combo-prices">
+            <div class="combo-price-item">
+              <span class="combo-qty">x15 piezas</span>
+              <span class="combo-price-val">$26.000</span>
+            </div>
+            <div class="combo-price-item">
+              <span class="combo-qty">x30 piezas</span>
+              <span class="combo-price-val">$51.000</span>
+            </div>
+          </div>
+        </div>
+        <div class="combo-card reveal">
+          <div class="combo-name">Combinado Salmón</div>
+          <div class="combo-includes">10 Phila · 10 New York · 4 Makis · 3 Niguiris · 3 Geishas</div>
+          <div class="combo-prices">
+            <div class="combo-price-item">
+              <span class="combo-qty">x15</span>
+              <span class="combo-price-val">$24.000</span>
+            </div>
+            <div class="combo-price-item">
+              <span class="combo-qty">x20</span>
+              <span class="combo-price-val">$36.000</span>
+            </div>
+            <div class="combo-price-item">
+              <span class="combo-qty">x30</span>
+              <span class="combo-price-val">$47.000</span>
+            </div>
+          </div>
+        </div>
+        <div class="combo-card reveal">
+          <div class="combo-name">Combinado Veggie</div>
+          <div class="combo-includes">Niguiris Variados · Piezas Variadas</div>
+          <div class="combo-prices">
+            <div class="combo-price-item">
+              <span class="combo-qty">x15</span>
+              <span class="combo-price-val">$17.200</span>
+            </div>
+            <div class="combo-price-item">
+              <span class="combo-qty">x30</span>
+              <span class="combo-price-val">$34.500</span>
+            </div>
+          </div>
+        </div>
+        <div class="combo-card reveal">
+          <div class="combo-name">Promo Fiko</div>
+          <div class="combo-includes">5 New York · 5 Kanikama · 5 Phila · 5 Guacamole · 5 Nikkei sin salmón · 2 Niguiris · 2 Maki · 1 Geisha<br/><em style="font-size:0.82rem;color:var(--gold);">+ 5 Calentito Salmón y 5 Calentito Lango solo en x40</em></div>
+          <div class="combo-prices">
+            <div class="combo-price-item">
+              <span class="combo-qty">x15</span>
+              <span class="combo-price-val">$21.200</span>
+            </div>
+            <div class="combo-price-item">
+              <span class="combo-qty">x30</span>
+              <span class="combo-price-val">$41.400</span>
+            </div>
+            <div class="combo-price-item">
+              <span class="combo-qty">x40</span>
+              <span class="combo-price-val">$56.900</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLATOS -->
+    <div class="tab-panel" id="tab-platos">
+      <div class="menu-category">Platos Principales</div>
+      <div class="menu-grid">
+        <div class="menu-item reveal">
+          <div class="item-name">Mix de Mariscos</div>
+          <div class="item-desc">Estilo paella, mariscos frescos con arroz azafranado</div>
+          <div class="item-price">$25.800</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Chickens</div>
+          <div class="item-desc">Pollo con arroz, verdeo y crema</div>
+          <div class="item-price">$15.300</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Burger Fiko</div>
+          <div class="item-desc">Salmón, rúcula, philadelphia y cherry con papas fritas</div>
+          <div class="item-price">$22.400</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Salmón Teriyaki</div>
+          <div class="item-desc">Salmón grillé con arroz o vegetales salteados</div>
+          <div class="item-price">$27.600</div>
+        </div>
+      </div>
+
+      <div class="menu-category">Wok · Yakisoba · Yakimeyi</div>
+      <div style="font-family:'Cormorant Garamond',serif; font-style:italic; color:var(--cream-dim); margin-bottom:24px; font-size:0.95rem;">Arroz · Fideos · Arroz con Huevo — a elección</div>
+      <div class="menu-grid">
+        <div class="menu-item reveal">
+          <div class="item-name">Pollo</div>
+          <div class="item-desc">Saltado al wok con vegetales y salsa de soja</div>
+          <div class="item-price">$15.000</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Lomo</div>
+          <div class="item-desc">Tiras de lomo salteadas con vegetales al wok</div>
+          <div class="item-price">$16.600</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Salmón</div>
+          <div class="item-desc">Salmón en cubos salteado con vegetales frescos</div>
+          <div class="item-price">$19.500</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Langostinos</div>
+          <div class="item-desc">Langostinos jumbo salteados al wok</div>
+          <div class="item-price">$19.500</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEBIDAS -->
+    <div class="tab-panel" id="tab-bebidas">
+      <div class="menu-category">Bebidas & Postres</div>
+      <div class="menu-grid">
+        <div class="menu-item reveal">
+          <div class="item-name">Agua</div>
+          <div class="item-price">$2.000</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Agua Saborizada</div>
+          <div class="item-desc">Levite</div>
+          <div class="item-price">$2.000</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Gaseosas</div>
+          <div class="item-desc">Coca Cola · Sprite · Fanta</div>
+          <div class="item-price">$3.000</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Cervezas</div>
+          <div class="item-price">
+            <div class="price-variants">
+              <span class="price-chip">Stella $4.000</span>
+              <span class="price-chip">Corona $4.000</span>
+              <span class="price-chip">Sin Alcohol $3.500</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Vinos</div>
+          <div class="item-price">
+            <div class="price-variants">
+              <span class="price-chip">Blanco Dulce $15.000</span>
+              <span class="price-chip">Tinto Malbec $19.000</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="item-name">Sake Shop Chico</div>
+          <div class="item-price">$3.000</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== OMAKASE ===== -->
+<section id="omakase">
+  <div class="omakase-inner">
+    <div class="reveal">
+      <span class="omakase-badge">Experiencia Exclusiva</span>
+      <h2 class="omakase-title">Omakase</h2>
+      <p class="omakase-subtitle">Degustación del Sushiman</p>
+      <p class="omakase-desc">Entrega el control al maestro. Una experiencia diseñada con los mejores ingredientes del día, donde cada pieza cuenta una historia de técnica, frescura y pasión japonesa.</p>
+      <div class="omakase-price-box">
+        <div class="opb-label">Valor por dos personas</div>
+        <div class="opb-price">$110.000</div>
+        <div class="opb-note">Reserva previa requerida</div>
+      </div>
+      <ul class="omakase-includes">
+        <li>2 Harumakis</li>
+        <li>Tartar de Salmón</li>
+        <li>½ Ceviche</li>
+        <li>Degustación Tiraditos</li>
+        <li>Degustación Sashimis</li>
+        <li>Mix de Mariscos</li>
+        <li>10 piezas de rolls</li>
+        <li>2 Bebidas 500ml</li>
+        <li>1 Postre</li>
+      </ul>
+      <a href="https://wa.me/5491160334808?text=Hola!%20Quiero%20reservar%20el%20Omakase" target="_blank" rel="noopener" class="omakase-cta">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Reservar por WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACTO ===== -->
+<footer id="contacto">
+  <div class="contact-inner">
+    <div class="section-header reveal" style="text-align:left; margin-bottom:56px;">
+      <span class="section-kicker">Encontranos</span>
+      <h2 class="section-title">Contacto</h2>
+      <div class="section-divider" style="justify-content:flex-start; margin-bottom:0;"><span class="section-divider-icon">◆</span></div>
+    </div>
+    <div class="contact-grid">
+      <div class="reveal">
+        <div class="contact-col-title">Contacto Directo</div>
+        <a href="https://wa.me/5491160334808" target="_blank" rel="noopener" class="contact-link">
+          <div class="contact-link-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          </div>
+          WhatsApp
+        </a>
+        <a href="https://www.instagram.com/sushi.fiko" target="_blank" rel="noopener" class="contact-link">
+          <div class="contact-link-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </div>
+          Instagram
+        </a>
+        <a href="https://maps.app.goo.gl/5eh7n9eVGX7kcXj29" target="_blank" rel="noopener" class="contact-link">
+          <div class="contact-link-icon">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          </div>
+          Ubicación
+        </a>
+      </div>
+      <div class="reveal">
+        <div class="contact-col-title">Horarios</div>
+        <div class="schedule-row">
+          <span class="schedule-days">Martes a Sábado</span>
+          <span class="schedule-hours">10:00 – 15:00</span>
+        </div>
+        <div class="schedule-row">
+          <span class="schedule-days">Martes a Domingo</span>
+          <span class="schedule-hours">18:00 – 23:00</span>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="contact-col-title">Servicios</div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="padding:16px; border:1px solid var(--border-gold); background:rgba(201,168,76,0.04);">
+            <div style="font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.15em; color:var(--gold); margin-bottom:6px;">TAKE AWAY</div>
+            <div style="font-size:0.8rem; color:var(--cream-dim);">Retirá tu pedido en el local</div>
+          </div>
+          <div style="padding:16px; border:1px solid var(--border-gold); background:rgba(201,168,76,0.04);">
+            <div style="font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.15em; color:var(--gold); margin-bottom:6px;">DELIVERY</div>
+            <div style="font-size:0.8rem; color:var(--cream-dim);">Pedidos desde las 11:30hs y 19:30hs</div>
+          </div>
+          <div style="padding:16px; border:1px solid var(--border-gold); background:rgba(201,168,76,0.08);">
+            <div style="font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.15em; color:var(--gold); margin-bottom:6px;">OMAKASE · DEGUSTACIÓN</div>
+            <div style="font-size:0.8rem; color:var(--cream-dim);">Con reserva previa. Experiencia para dos.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="margin-bottom:80px;">
+      <div class="contact-col-title" style="margin-bottom:20px;">Ubicación</div>
+      <iframe
+        src="https://maps.google.com/maps?q=Shopping+Vila+Terra+Argentina&output=embed&z=16"
+        width="100%"
+        height="300"
+        style="border:1px solid #C9A84C; border-radius:2px; display:block; filter:grayscale(30%) contrast(1.1);"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Fiko Sushi — Shopping Vila Terra"
+      ></iframe>
+    </div>
+    <div class="footer-bottom">
+      <a href="#hero" class="footer-logo">
+        <img src="assets/FIKO SUSHI IMAGENES/LOGO FIKO SUSHI PNG.PNG" alt="Fiko Sushi" />
+      </a>
+      <p class="footer-copy">© 2025 Fiko Sushi · Shopping Vila Terra Local 11 · Todos los derechos reservados</p>
+      <div class="footer-social">
+        <a href="https://www.instagram.com/sushi.fiko" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </a>
+        <a href="https://wa.me/5491160334808" target="_blank" rel="noopener" aria-label="WhatsApp">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        </a>
+        <a href="https://maps.app.goo.gl/5eh7n9eVGX7kcXj29" target="_blank" rel="noopener" aria-label="Google Maps">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== FLOATING WHATSAPP ===== -->
+<a href="https://wa.me/5491160334808?text=Hola!%20Quiero%20hacer%20un%20pedido" target="_blank" rel="noopener" id="wa-float" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<script>
+// ===== PARTICLES CANVAS =====
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+
+  class Particle {
+    constructor() { this.reset(true); }
+    reset(init) {
+      this.x = Math.random() * W;
+      this.y = init ? Math.random() * H : H + 10;
+      this.size = Math.random() * 2 + 0.3;
+      this.speedY = -(Math.random() * 0.6 + 0.2);
+      this.speedX = (Math.random() - 0.5) * 0.3;
+      this.opacity = Math.random() * 0.7 + 0.1;
+      this.life = 0;
+      this.maxLife = Math.random() * 200 + 100;
+      const rand = Math.random();
+      if (rand < 0.6) this.color = '#C9A84C';
+      else if (rand < 0.85) this.color = '#E8C96A';
+      else this.color = '#F5EDD8';
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      this.life++;
+      if (this.life > this.maxLife || this.y < -10) this.reset(false);
+    }
+    draw() {
+      const alpha = this.life < 20 ? this.life / 20 * this.opacity
+                  : this.life > this.maxLife - 20 ? (this.maxLife - this.life) / 20 * this.opacity
+                  : this.opacity;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = this.color;
+      ctx.shadowColor = this.color;
+      ctx.shadowBlur = this.size * 3;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function init() {
+    resize();
+    for (let i = 0; i < 120; i++) particles.push(new Particle());
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('resize', resize);
+  init();
+  animate();
+})();
+
+// ===== NAVBAR SCROLL =====
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+// ===== HAMBURGER =====
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+  document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+});
+mobileMenu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+});
+
+// ===== MENU TABS =====
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabBtns.forEach(b => b.classList.remove('active'));
+    tabPanels.forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    // Trigger reveal for newly shown items
+    triggerReveal();
+  });
+});
+
+// ===== INTERSECTION OBSERVER (REVEAL) =====
+function triggerReveal() {
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
+    if (isInViewport(el)) el.classList.add('visible');
+  });
+}
+
+function isInViewport(el) {
+  const rect = el.getBoundingClientRect();
+  return rect.top < window.innerHeight - 60;
+}
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Stagger children in reveal containers
+document.querySelectorAll('.menu-grid, .combo-grid').forEach(grid => {
+  grid.querySelectorAll('.reveal').forEach((item, i) => {
+    item.style.transitionDelay = (i * 60) + 'ms';
+  });
+});
+</script>
+</body>
+</html>
