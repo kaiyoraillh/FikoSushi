@@ -77,7 +77,7 @@
       gap: 32px;
       list-style: none;
       justify-content: center;
-      transform: translateX(21px);
+      transform: translateX(20px);
     }
     .nav-links a {
       font-family: 'Cinzel', serif;
@@ -284,7 +284,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border-gold);
       border-bottom: 1px solid var(--border-gold);
-      padding: 28px 40px;
+      padding: 35px 40px;
     }
     .info-strip-inner {
       max-width: 1100px;
@@ -292,13 +292,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 24px;
+      flex-wrap: nowrap;
+      gap: 32px;
     }
     .info-item {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
     }
     .info-icon {
       width: 36px; height: 36px;
@@ -313,24 +313,24 @@
     }
     .info-label {
       font-family: 'Cinzel', serif;
-      font-size: 0.65rem;
-      letter-spacing: 0.15em;
+      font-size: 13px;
+      letter-spacing: 0.25em;
       color: var(--gold);
       text-transform: uppercase;
-      margin-bottom: 2px;
+      margin-bottom: 4px;
     }
     .info-value {
-      font-size: 0.78rem;
+      font-size: 14px;
       color: var(--cream-dim);
       line-height: 1.5;
     }
     .info-discount {
       font-family: 'Cinzel', serif;
-      font-size: 0.8rem;
+      font-size: 13px;
       letter-spacing: 0.1em;
       color: var(--bg);
       background: linear-gradient(135deg, var(--gold), var(--gold-light));
-      padding: 10px 24px;
+      padding: 12px 28px;
       white-space: nowrap;
     }
 
@@ -501,17 +501,42 @@
       color: var(--gold);
       letter-spacing: 0.05em;
     }
-    .item-price .price-variants {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
     .price-chip {
-      background: rgba(201,168,76,0.08);
-      border: 1px solid var(--border-gold);
-      padding: 3px 10px;
-      font-size: 0.75rem;
-      color: var(--gold-light);
+      font-size: 0.82rem;
+      color: var(--gold);
+    }
+    /* Entradas — texto plano sin cajas */
+    .price-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .price-row {
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .var-name {
+      color: #F5EDD8;
+    }
+    .var-sep {
+      color: #F5EDD8;
+      opacity: 0.5;
+    }
+    .var-price {
+      color: #C9A84C;
+    }
+    .var-varieties {
+      font-size: 0.82rem;
+      color: #F5EDD8;
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+    .var-price-lg {
+      display: block;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #C9A84C;
+      letter-spacing: 0.04em;
     }
 
     /* Photo placeholder */
@@ -589,26 +614,24 @@
     }
     .combo-prices {
       display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 4px;
     }
     .combo-price-item {
-      text-align: center;
+      font-size: 0.82rem;
+      line-height: 1.5;
     }
     .combo-qty {
-      font-family: 'Cinzel', serif;
-      font-size: 0.65rem;
-      letter-spacing: 0.2em;
-      color: var(--cream-dim);
-      text-transform: uppercase;
-      display: block;
-      margin-bottom: 4px;
+      color: var(--cream);
+    }
+    .combo-sep {
+      color: var(--cream);
+      opacity: 0.5;
     }
     .combo-price-val {
       font-family: 'Montserrat', sans-serif;
-      font-size: 1.2rem;
       font-weight: 400;
-      color: var(--gold-light);
+      color: var(--gold);
     }
     .combo-grid {
       display: grid;
@@ -986,21 +1009,21 @@
           <div class="item-name">Harumakis x4</div>
           <div class="item-desc">Rollitos crocantes rellenos a elección</div>
           <div class="item-price">
-            <div class="price-variants">
-              <span class="price-chip">Carne $9.700</span>
-              <span class="price-chip">Veggie $9.000</span>
+            <div class="price-list">
+              <div class="price-row"><span class="var-name">Carne</span><span class="var-sep"> · </span><span class="var-price">$9.700</span></div>
+              <div class="price-row"><span class="var-name">Veggie</span><span class="var-sep"> · </span><span class="var-price">$9.000</span></div>
             </div>
           </div>
         </div>
         <div class="menu-item reveal">
           <div class="item-name">Wontons x4</div>
           <div class="item-desc">Masa fina rellena de salmón, dorados al aceite</div>
-          <div class="item-price">$9.200</div>
+          <div class="item-price"><span class="var-price">$9.200</span></div>
         </div>
         <div class="menu-item reveal">
           <div class="item-name">Gyosa x4</div>
           <div class="item-desc">Dumplings japoneses de salmón al vapor</div>
-          <div class="item-price">$9.200</div>
+          <div class="item-price"><span class="var-price">$9.200</span></div>
         </div>
       </div>
 
@@ -1009,16 +1032,16 @@
         <div class="menu-item reveal">
           <div class="item-name">Tartar de Salmón</div>
           <div class="item-desc">Salmón fresco picado con aderezos de autor</div>
-          <div class="item-price">$23.000</div>
+          <div class="item-price"><span class="var-price">$23.000</span></div>
         </div>
         <div class="menu-item reveal">
           <div class="item-name">Tiraditos</div>
           <div class="item-desc">Pescado laminado con leche de tigre, estilo japonés-peruano</div>
           <div class="item-price">
-            <div class="price-variants">
-              <span class="price-chip">Salmón $20.700</span>
-              <span class="price-chip">Nikkei $23.000</span>
-              <span class="price-chip">Pulpo $30.000</span>
+            <div class="price-list">
+              <div class="price-row"><span class="var-name">Salmón</span><span class="var-sep"> · </span><span class="var-price">$20.700</span></div>
+              <div class="price-row"><span class="var-name">Nikkei</span><span class="var-sep"> · </span><span class="var-price">$23.000</span></div>
+              <div class="price-row"><span class="var-name">Pulpo</span><span class="var-sep"> · </span><span class="var-price">$30.000</span></div>
             </div>
           </div>
         </div>
@@ -1026,10 +1049,10 @@
           <div class="item-name">Ceviches</div>
           <div class="item-desc">Marinado en leche de tigre, ají amarillo y maíz tostado</div>
           <div class="item-price">
-            <div class="price-variants">
-              <span class="price-chip">Clásico $18.400</span>
-              <span class="price-chip">Mixto $21.000</span>
-              <span class="price-chip">Nikkei $23.000</span>
+            <div class="price-list">
+              <div class="price-row"><span class="var-name">Clásico</span><span class="var-sep"> · </span><span class="var-price">$18.400</span></div>
+              <div class="price-row"><span class="var-name">Mixto</span><span class="var-sep"> · </span><span class="var-price">$21.000</span></div>
+              <div class="price-row"><span class="var-name">Nikkei</span><span class="var-sep"> · </span><span class="var-price">$23.000</span></div>
             </div>
           </div>
         </div>
@@ -1037,10 +1060,10 @@
           <div class="item-name">Sushi Salad</div>
           <div class="item-desc">Ensalada de estilo japonés sobre hojas frescas</div>
           <div class="item-price">
-            <div class="price-variants">
-              <span class="price-chip">Salmón / Lango $16.500</span>
-              <span class="price-chip">Salmón / Lango Hot $17.200</span>
-              <span class="price-chip">Veggie $13.800</span>
+            <div class="price-list">
+              <div class="price-row"><span class="var-name">Salmón / Lango</span><span class="var-sep"> · </span><span class="var-price">$16.500</span></div>
+              <div class="price-row"><span class="var-name">Salmón / Lango Hot</span><span class="var-sep"> · </span><span class="var-price">$17.200</span></div>
+              <div class="price-row"><span class="var-name">Veggie</span><span class="var-sep"> · </span><span class="var-price">$13.800</span></div>
             </div>
           </div>
         </div>
@@ -1052,14 +1075,8 @@
           <div class="item-name">Sashimis x4 / Niguiris x6</div>
           <div class="item-desc">Cortes de pescado premium sobre arroz o solo, según selección del día</div>
           <div class="item-price">
-            <div class="price-variants">
-              <span class="price-chip">Pulpo</span>
-              <span class="price-chip">Salmón</span>
-              <span class="price-chip">Atún Rojo</span>
-              <span class="price-chip">Langostinos</span>
-              <span class="price-chip">Pescado Blanco</span>
-            </div>
-            <div style="margin-top:10px; color:var(--gold);">$12.000</div>
+            <div class="var-varieties">Pulpo · Salmón · Atún Rojo · Langostinos · Pescado Blanco</div>
+            <div class="var-price var-price-lg">$12.000</div>
           </div>
         </div>
       </div>
@@ -1144,70 +1161,39 @@
 
     <!-- COMBINADOS -->
     <div class="tab-panel" id="tab-combinados">
-      <div style="margin-bottom:16px; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem; color:var(--cream-dim);">Ideal para compartir. Selección curada del sushiman.</div>
-      <div class="combo-grid">
+<div class="combo-grid">
         <div class="combo-card reveal">
           <div class="combo-name">Combinado Nikkei</div>
           <div class="combo-includes">5 Nikkei · 5 Dos Salmones · 5 Teriyaki · 5 Tempura · 2 Sashimis · 2 Niguiris Atún Rojo · 2 Niguiris Nikkei · 2 Niguiris Lango · 2 Niguiris Pesca Blanca</div>
           <div class="combo-prices">
-            <div class="combo-price-item">
-              <span class="combo-qty">x15 piezas</span>
-              <span class="combo-price-val">$26.000</span>
-            </div>
-            <div class="combo-price-item">
-              <span class="combo-qty">x30 piezas</span>
-              <span class="combo-price-val">$51.000</span>
-            </div>
+            <div class="combo-price-item"><span class="combo-qty">x15 piezas</span><span class="combo-sep"> · </span><span class="combo-price-val">$26.000</span></div>
+            <div class="combo-price-item"><span class="combo-qty">x30 piezas</span><span class="combo-sep"> · </span><span class="combo-price-val">$51.000</span></div>
           </div>
         </div>
         <div class="combo-card reveal">
           <div class="combo-name">Combinado Salmón</div>
           <div class="combo-includes">10 Phila · 10 New York · 4 Makis · 3 Niguiris · 3 Geishas</div>
           <div class="combo-prices">
-            <div class="combo-price-item">
-              <span class="combo-qty">x15</span>
-              <span class="combo-price-val">$24.000</span>
-            </div>
-            <div class="combo-price-item">
-              <span class="combo-qty">x20</span>
-              <span class="combo-price-val">$36.000</span>
-            </div>
-            <div class="combo-price-item">
-              <span class="combo-qty">x30</span>
-              <span class="combo-price-val">$47.000</span>
-            </div>
+            <div class="combo-price-item"><span class="combo-qty">x15</span><span class="combo-sep"> · </span><span class="combo-price-val">$24.000</span></div>
+            <div class="combo-price-item"><span class="combo-qty">x20</span><span class="combo-sep"> · </span><span class="combo-price-val">$36.000</span></div>
+            <div class="combo-price-item"><span class="combo-qty">x30</span><span class="combo-sep"> · </span><span class="combo-price-val">$47.000</span></div>
           </div>
         </div>
         <div class="combo-card reveal">
           <div class="combo-name">Combinado Veggie</div>
           <div class="combo-includes">Niguiris Variados · Piezas Variadas</div>
           <div class="combo-prices">
-            <div class="combo-price-item">
-              <span class="combo-qty">x15</span>
-              <span class="combo-price-val">$17.200</span>
-            </div>
-            <div class="combo-price-item">
-              <span class="combo-qty">x30</span>
-              <span class="combo-price-val">$34.500</span>
-            </div>
+            <div class="combo-price-item"><span class="combo-qty">x15</span><span class="combo-sep"> · </span><span class="combo-price-val">$17.200</span></div>
+            <div class="combo-price-item"><span class="combo-qty">x30</span><span class="combo-sep"> · </span><span class="combo-price-val">$34.500</span></div>
           </div>
         </div>
         <div class="combo-card reveal">
           <div class="combo-name">Promo Fiko</div>
           <div class="combo-includes">5 New York · 5 Kanikama · 5 Phila · 5 Guacamole · 5 Nikkei sin salmón · 2 Niguiris · 2 Maki · 1 Geisha<br/><em style="font-size:0.82rem;color:var(--gold);">+ 5 Calentito Salmón y 5 Calentito Lango solo en x40</em></div>
           <div class="combo-prices">
-            <div class="combo-price-item">
-              <span class="combo-qty">x15</span>
-              <span class="combo-price-val">$21.200</span>
-            </div>
-            <div class="combo-price-item">
-              <span class="combo-qty">x30</span>
-              <span class="combo-price-val">$41.400</span>
-            </div>
-            <div class="combo-price-item">
-              <span class="combo-qty">x40</span>
-              <span class="combo-price-val">$56.900</span>
-            </div>
+            <div class="combo-price-item"><span class="combo-qty">x15</span><span class="combo-sep"> · </span><span class="combo-price-val">$21.200</span></div>
+            <div class="combo-price-item"><span class="combo-qty">x30</span><span class="combo-sep"> · </span><span class="combo-price-val">$41.400</span></div>
+            <div class="combo-price-item"><span class="combo-qty">x40</span><span class="combo-sep"> · </span><span class="combo-price-val">$56.900</span></div>
           </div>
         </div>
       </div>
@@ -1286,25 +1272,30 @@
         <div class="menu-item reveal">
           <div class="item-name">Cervezas</div>
           <div class="item-price">
-            <div class="price-variants">
-              <span class="price-chip">Stella $4.000</span>
-              <span class="price-chip">Corona $4.000</span>
-              <span class="price-chip">Sin Alcohol $3.500</span>
+            <div class="price-list">
+              <div class="price-row"><span class="var-name">Stella</span><span class="var-sep"> · </span><span class="var-price">$4.000</span></div>
+              <div class="price-row"><span class="var-name">Corona</span><span class="var-sep"> · </span><span class="var-price">$4.000</span></div>
+              <div class="price-row"><span class="var-name">Sin Alcohol</span><span class="var-sep"> · </span><span class="var-price">$3.500</span></div>
             </div>
           </div>
         </div>
         <div class="menu-item reveal">
           <div class="item-name">Vinos</div>
           <div class="item-price">
-            <div class="price-variants">
-              <span class="price-chip">Blanco Dulce $15.000</span>
-              <span class="price-chip">Tinto Malbec $19.000</span>
+            <div class="price-list">
+              <div class="price-row"><span class="var-name">Blanco Dulce</span><span class="var-sep"> · </span><span class="var-price">$15.000</span></div>
+              <div class="price-row"><span class="var-name">Tinto Malbec</span><span class="var-sep"> · </span><span class="var-price">$19.000</span></div>
             </div>
           </div>
         </div>
         <div class="menu-item reveal">
-          <div class="item-name">Sake Shop Chico</div>
-          <div class="item-price">$3.000</div>
+          <div class="item-name">Sake</div>
+          <div class="item-price">
+            <div class="price-list">
+              <div class="price-row"><span class="var-name">Shop</span><span class="var-sep"> · </span><span class="var-price">$3.000</span></div>
+              <div class="price-row"><span class="var-name">Chico</span><span class="var-sep"> · </span><span class="var-price">$20.000</span></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
